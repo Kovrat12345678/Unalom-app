@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="description" content="Unatkozol? Kapj azonnal változatos kihívásokat és mini aktivitásokat!">
+    <title>Unalom App</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen" class="screen active">
+        <div class="splash-content">
+            <div class="splash-icon">⚡</div>
+            <h1 class="splash-title">Unalom App</h1>
+            <p class="splash-subtitle">Soha többé unalom!</p>
+            <div class="splash-loader">
+                <div class="loader-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONBOARDING SCREEN -->
+    <div id="onboarding-screen" class="screen">
+        <div class="onboarding-container">
+            <div class="onboarding-progress">
+                <div class="progress-dot active" data-step="1"></div>
+                <div class="progress-dot" data-step="2"></div>
+                <div class="progress-dot" data-step="3"></div>
+            </div>
+
+            <!-- Step 1: Name & Age -->
+            <div class="onboarding-step active" id="onboard-step-1">
+                <div class="onboard-emoji">👋</div>
+                <h2>Üdv! Ki vagy te?</h2>
+                <p class="onboard-desc">Hadd ismerjelek meg, hogy személyre szabjam a kihívásokat!</p>
+                <div class="input-group">
+                    <label for="user-name">Neved</label>
+                    <input type="text" id="user-name" placeholder="Írd be a neved..." autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="user-age">Korod</label>
+                    <input type="number" id="user-age" placeholder="Pl. 22" min="6" max="99" autocomplete="off">
+                </div>
+                <button class="btn-primary" id="onboard-next-1">Tovább →</button>
+            </div>
+
+            <!-- Step 2: Interests -->
+            <div class="onboarding-step" id="onboard-step-2">
+                <div class="onboard-emoji">🎯</div>
+                <h2>Mi érdekel?</h2>
+                <p class="onboard-desc">Válassz ki legalább 2 kategóriát!</p>
+                <div class="interest-grid">
+                    <button class="interest-chip" data-interest="games">🎮 Játékok</button>
+                    <button class="interest-chip" data-interest="creative">🎨 Kreativitás</button>
+                    <button class="interest-chip" data-interest="fitness">💪 Fitnesz</button>
+                    <button class="interest-chip" data-interest="money">💰 Pénzkeresés</button>
+                    <button class="interest-chip" data-interest="brain">🧠 Agytorna</button>
+                    <button class="interest-chip" data-interest="social">👥 Társas</button>
+                    <button class="interest-chip" data-interest="music">🎵 Zene</button>
+                    <button class="interest-chip" data-interest="cooking">🍳 Főzés</button>
+                </div>
+                <button class="btn-primary" id="onboard-next-2" disabled>Tovább →</button>
+            </div>
+
+            <!-- Step 3: Energy & Notifications -->
+            <div class="onboarding-step" id="onboard-step-3">
+                <div class="onboard-emoji">🔔</div>
+                <h2>Utolsó lépés!</h2>
+                <p class="onboard-desc">Mikor küldhetünk emlékeztetőt?</p>
+                <div class="notification-options">
+                    <label class="toggle-option">
+                        <span>☀️ Reggeli kihívás (9:00)</span>
+                        <input type="checkbox" id="notif-morning" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <label class="toggle-option">
+                        <span>🌙 Esti kihívás (20:00)</span>
+                        <input type="checkbox" id="notif-evening" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <button class="btn-primary btn-glow" id="onboard-finish">🚀 Indítás!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app-container" class="screen">
+
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <span class="greeting" id="greeting-text">Szia!</span>
+            </div>
+            <div class="top-bar-right">
+                <div class="points-badge" id="points-badge">
+                    <span class="points-icon">⚡</span>
+                    <span class="points-value" id="points-display">0</span>
+                </div>
+                <button class="notif-btn" id="notif-bell">
+                    🔔
+                    <span class="notif-dot" id="notif-dot" style="display:none;"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Tab Content Pages -->
+        <main class="tab-content">
+
+            <!-- HOME TAB -->
+            <section class="tab-page active" id="tab-home">
+                <div class="home-hero">
+                    <div class="xp-badge glass-card">
+                        <span id="boost-indicator" style="display:none; color: #fbbf24; margin-right: 5px;">⚡</span>
+                        <span id="nav-xp">0</span> XP
+                    </div>
+                    <div class="level-card glass-card">
+                        <div class="level-info">
+                            <span class="level-label" id="level-label">🌱 Unaloműző Kezdő</span>
+                            <span class="level-xp" id="level-xp">0 / 100 XP</span>
+                        </div>
+                        <div class="level-progress">
+                            <div class="level-progress-bar" id="level-progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Mood Tracker -->
+                    <div class="mood-tracker glass-card">
+                        <p class="mood-label">Milyen a kedved most?</p>
+                        <div class="mood-options">
+                            <button class="mood-btn" data-mood="sad" title="Szomorú">😢</button>
+                            <button class="mood-btn" data-mood="bored" title="Unatkozom">😐</button>
+                            <button class="mood-btn active" data-mood="neutral" title="Semleges">🙂</button>
+                            <button class="mood-btn" data-mood="happy" title="Boldog">😄</button>
+                            <button class="mood-btn" data-mood="energetic" title="Energikus">🤩</button>
+                        </div>
+                    </div>
+
+                    <button class="bored-button pulse-idle" id="bored-button">
+                        <span class="bored-emoji">😴</span>
+                        <span class="bored-text">Unatkozom!</span>
+                        <span class="bored-sub">Koppints az azonnali kihívásokért</span>
+                    </button>
+
+                    <div class="energy-selector">
+                        <p class="energy-label">Energiaszinted most:</p>
+                        <div class="energy-options">
+                            <button class="energy-btn active" data-energy="low">😪 Alacsony</button>
+                            <button class="energy-btn" data-energy="medium">😊 Közepes</button>
+                            <button class="energy-btn" data-energy="high">🔥 Magas</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Challenge Cards (generated dynamically) -->
+                <div class="challenges-container" id="challenges-container" style="display:none;">
+                    <h3 class="section-title">🎯 Kihívásaid</h3>
+                    <div class="challenges-list" id="challenges-list"></div>
+                </div>
+
+                <!-- Daily Stats -->
+                <div class="daily-stats glass-card">
+                    <h3 class="section-title">📊 Mai napod</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-value" id="stat-completed">0</span>
+                            <span class="stat-label">Teljesítve</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="stat-points-today">0</span>
+                            <span class="stat-label">Pont ma</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="stat-streak">0</span>
+                            <span class="stat-label">Nap sorozat</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Spin Wheel -->
+                <div class="spin-section glass-card" id="spin-section">
+                    <div class="spin-header">
+                        <h3>🎡 Napi Szerencsekerék</h3>
+                        <span class="spin-badge" id="spin-badge">1 pörgetés</span>
+                    </div>
+                    <p class="spin-desc">Pörgesd meg a kereket és nyerj extra jutalmakat!</p>
+                    <button class="btn-primary btn-spin" id="spin-btn">🎰 Pörgetés!</button>
+                    <button class="btn-secondary btn-extra-spin" id="buy-spin-btn" style="display:none;">
+                        ✨ Extra pörgetés (200 XP)
+                    </button>
+                </div>
+            </section>
+
+            <!-- GAMES TAB -->
+            <section class="tab-page" id="tab-games">
+                <h2 class="page-title">🎮 Mini Játékok</h2>
+                <div class="games-grid">
+                    <div class="game-card glass-card" data-game="reflex">
+                        <div class="game-icon">⚡</div>
+                        <h3>Reflex Teszt</h3>
+                        <p>Milyen gyors a reakcióidőd?</p>
+                        <div class="game-best">
+                            <span>Legjobb:</span>
+                            <span id="reflex-best">-- ms</span>
+                        </div>
+                        <button class="btn-game">Játék →</button>
+                    </div>
+                    <div class="game-card glass-card" data-game="memory">
+                        <div class="game-icon">🧠</div>
+                        <h3>Memória</h3>
+                        <p>Találd meg az emoji párokat!</p>
+                        <div class="game-best">
+                            <span>Legjobb:</span>
+                            <span id="memory-best">-- lépés</span>
+                        </div>
+                        <button class="btn-game">Játék →</button>
+                    </div>
+                    <div class="game-card glass-card" data-game="math">
+                        <div class="game-icon">🔢</div>
+                        <h3>Matek Kihívás</h3>
+                        <p>Gyors fejszámolás!</p>
+                        <div class="game-best">
+                            <span>Legjobb:</span>
+                            <span id="math-best">-- pont</span>
+                        </div>
+                        <button class="btn-game">Játék →</button>
+                    </div>
+                    <div class="game-card glass-card" data-game="draw">
+                        <div class="game-icon">🎨</div>
+                        <h3>Gyors Rajz</h3>
+                        <p>Rajzolj le valamit 15 mp alatt!</p>
+                        <div class="game-best">
+                            <span>Rajzok:</span>
+                            <span id="draw-count">0 db</span>
+                        </div>
+                        <button class="btn-game">Játék →</button>
+                    </div>
+                </div>
+
+                <!-- Game Play Area (hidden by default) -->
+                <div class="game-play-area" id="game-play-area" style="display:none;">
+                    <button class="game-back-btn" id="game-back-btn">← Vissza</button>
+                    <div id="game-content"></div>
+                </div>
+            </section>
+
+            <!-- SHOP TAB -->
+            <section class="tab-page" id="tab-shop">
+                <header class="shop-header">
+                    <h2 class="page-title">🛍️ Prémium Bolt</h2>
+                    <div class="shop-balance glass-card">
+                        <span class="balance-icon">⭐</span>
+                        <span id="shop-balance-val">0</span> XP
+                    </div>
+                </header>
+
+                <div class="shop-tabs">
+                    <button class="shop-tab-btn active" data-shop-cat="themes">🎨 Témák</button>
+                    <button class="shop-tab-btn" data-shop-cat="boosts">⚡ Boostok</button>
+                </div>
+
+                <div class="shop-grid" id="shop-grid">
+                    <!-- Items generated by JS -->
+                </div>
+            </section>
+
+            <!-- LEADERBOARD TAB -->
+            <section class="tab-page" id="tab-leaderboard">
+                <h2 class="page-title">🏆 Ranglista</h2>
+                <div class="leaderboard-tabs">
+                    <button class="lb-tab active" data-lb="weekly">Heti</button>
+                    <button class="lb-tab" data-lb="alltime">Összesen</button>
+                </div>
+                <div class="podium">
+                    <div class="podium-item second">
+                        <div class="podium-avatar">🥈</div>
+                        <span class="podium-name" id="lb-2nd-name">Emma</span>
+                        <span class="podium-score" id="lb-2nd-score">2,450</span>
+                        <div class="podium-bar"></div>
+                    </div>
+                    <div class="podium-item first">
+                        <div class="podium-avatar">🥇</div>
+                        <span class="podium-name" id="lb-1st-name">Te</span>
+                        <span class="podium-score" id="lb-1st-score">0</span>
+                        <div class="podium-bar"></div>
+                    </div>
+                    <div class="podium-item third">
+                        <div class="podium-avatar">🥉</div>
+                        <span class="podium-name" id="lb-3rd-name">Máté</span>
+                        <span class="podium-score" id="lb-3rd-score">1,890</span>
+                        <div class="podium-bar"></div>
+                    </div>
+                </div>
+                <div class="leaderboard-list glass-card" id="leaderboard-list">
+                    <!-- Generated by JS -->
+                </div>
+            </section>
+
+            <!-- PROFILE TAB -->
+            <section class="tab-page" id="tab-profile">
+                <h2 class="page-title">👤 Profil</h2>
+                <div class="profile-header glass-card">
+                    <div class="profile-avatar-container">
+                        <div class="profile-avatar" id="profile-avatar">😎</div>
+                        <div class="avatar-frame" id="active-frame"></div>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat-box">
+                            <span class="profile-stat-val" id="profile-cycles">0</span>
+                            <span class="profile-stat-label">Gyűjtő Kör</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section-title">🐾 Kiskedvenc</div>
+                <div class="pet-corner glass-card">
+                    <div class="pet-display">
+                        <div class="pet-emoji" id="pet-emoji">🥚</div>
+                        <div class="pet-info">
+                            <h4 id="pet-name">Tojás</h4>
+                            <div class="pet-progress-bar">
+                                <div class="pet-progress-fill" id="pet-progress-fill"></div>
+                            </div>
+                            <span id="pet-progress-text">0 / 50 XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-detail glass-card">
+                    <h3>📈 Statisztikák</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-value" id="total-challenges">0</span>
+                            <span class="detail-label">Kihívás teljesítve</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-value" id="total-points">0</span>
+                            <span class="detail-label">Összes pont</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-value" id="total-games">0</span>
+                            <span class="detail-label">Játék játszva</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-value" id="max-streak">0</span>
+                            <span class="detail-label">Leghosszabb sorozat</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="achievements glass-card">
+                    <h3>🏅 Kitüntetések</h3>
+                    <div class="badge-grid" id="badge-grid">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <div class="profile-section-title">🎴 Kártyagyűjtemény</div>
+                <div class="profile-section glass-card">
+                    <h3 class="section-title">🃏 Kártyagyűjtemény</h3>
+                    <p class="section-desc">Teljesíts kihívásokat, hogy ritka kártyákat kapj!</p>
+                    <div class="collection-stats">
+                        <span id="card-count">0</span> / <span id="total-cards">12</span> kártya
+                    </div>
+                    <div class="card-grid" id="card-grid">
+                        <!-- Cards generated by JS -->
+                    </div>
+                </div>
+
+                <div class="settings-section glass-card">
+                    <h3>⚙️ Beállítások</h3>
+                    <label class="toggle-option">
+                        <span>☀️ Reggeli értesítés</span>
+                        <input type="checkbox" id="setting-morning" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <label class="toggle-option">
+                        <span>🌙 Esti értesítés</span>
+                        <input type="checkbox" id="setting-evening" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <button class="btn-danger" id="reset-btn">🗑️ Adatok törlése</button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-tab="home">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Főoldal</span>
+            </button>
+            <button class="nav-item" data-tab="games">
+                <span class="nav-icon">🎮</span>
+                <span class="nav-label">Játékok</span>
+            </button>
+            <button class="nav-item" data-tab="leaderboard">
+                <span class="nav-icon">🏆</span>
+                <span class="nav-label">Ranglista</span>
+            </button>
+            <button class="nav-item" data-tab="shop">
+                <span class="nav-icon">🛍️</span>
+                <span class="nav-label">Bolt</span>
+            </button>
+            <button class="nav-item" data-tab="profile">
+                <span class="nav-icon">👤</span>
+                <span class="nav-label">Profil</span>
+            </button>
+        </nav>
+
+        <!-- Notification Panel -->
+        <div class="notification-panel" id="notification-panel" style="display:none;">
+            <div class="notif-header">
+                <h3>🔔 Értesítések</h3>
+                <button class="notif-close" id="notif-close">✕</button>
+            </div>
+            <div class="notif-list" id="notif-list">
+                <div class="notif-item unread">
+                    <span class="notif-icon">🎯</span>
+                    <div class="notif-text">
+                        <strong>Új kihívás rád vár!</strong>
+                        <p>Nyomj az "Unatkozom" gombra az új feladatokért.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div class="toast" id="toast" style="display:none;">
+            <span class="toast-icon" id="toast-icon">✅</span>
+            <span class="toast-text" id="toast-text">Szöveg</span>
+        </div>
+
+        <!-- Confetti canvas -->
+        <canvas id="confetti-canvas"></canvas>
+
+    </div>
+
+    <!-- Challenge Complete Modal -->
+    <div class="modal-overlay" id="modal-overlay" style="display:none;">
+        <div class="modal glass-card">
+            <div class="modal-emoji" id="modal-emoji">🎉</div>
+            <h2 id="modal-title">Szép munka!</h2>
+            <p id="modal-text">+10 pont!</p>
+            <button class="btn-primary" id="modal-close">Tovább</button>
+        </div>
+    </div>
+
+    <!-- Spin Wheel Modal -->
+    <div class="modal-overlay" id="spin-modal" style="display:none;">
+        <div class="modal glass-card spin-modal-content">
+            <canvas id="spin-canvas" width="300" height="300"></canvas>
+            <div class="spin-pointer">▼</div>
+            <div class="spin-result" id="spin-result" style="display:none;">
+                <div class="spin-result-emoji" id="spin-result-emoji">🎁</div>
+                <h2 id="spin-result-title">Gratulálok!</h2>
+                <p id="spin-result-text">Nyeremény</p>
+                <button class="btn-primary" id="spin-result-close">Köszi! 🎉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Up Overlay -->
+    <div class="levelup-overlay" id="levelup-overlay" style="display:none;">
+        <div class="levelup-content">
+            <div class="levelup-stars">✨🌟✨</div>
+            <h1 class="levelup-title" id="levelup-title">Szintlépés!</h1>
+            <p class="levelup-level" id="levelup-level">⭐ Aktív Felfedező</p>
+            <button class="btn-primary" id="levelup-close">Szuper! 🚀</button>
+        </div>
+    </div>
+
+    <!-- Evidence Modal (Anti-Cheat) -->
+    <div class="modal-overlay" id="evidence-modal" style="display:none;">
+        <div class="modal glass-card evidence-modal-content">
+            <div class="evidence-icon" id="evidence-icon">📝</div>
+            <h2 id="evidence-title">Bizonyíték</h2>
+            <p id="evidence-prompt">Írd le, hogyan teljesítetted!</p>
+
+            <div id="evidence-input-container">
+                <textarea id="evidence-text" placeholder="Írd ide a választ..."></textarea>
+            </div>
+
+            <div id="evidence-photo-container" style="display:none;">
+                <div class="photo-preview" id="photo-preview">📸 Kamera szimulálva...</div>
+                <input type="file" id="evidence-file" accept="image/*" style="display:none;">
+                <button class="btn-secondary" id="photo-btn">Kép feltöltése</button>
+            </div>
+
+            <button class="btn-primary" id="evidence-submit">Kész!</button>
+            <button class="btn-text" id="evidence-cancel">Mégse</button>
+        </div>
+    </div>
+
+    <!-- Card Unlock Modal -->
+    <div class="modal-overlay" id="card-modal-overlay" style="display:none;">
+        <div class="card-unlock-container">
+            <h2 class="unlock-title">🎉 Új kártya!</h2>
+            <div class="card-reveal-area">
+                <div class="collectible-card" id="unlocked-card">
+                    <div class="card-inner">
+                        <div class="card-front">?</div>
+                        <div class="card-back">
+                            <div class="card-rarity" id="unlock-rarity">EPIC</div>
+                            <div class="card-emoji" id="unlock-emoji">🦄</div>
+                            <div class="card-name" id="unlock-name">Varázslat</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-primary" id="card-modal-close">Csodás!</button>
+        </div>
+    </div>
+
+    <script src="cards.js"></script>
+    <script src="challenges.js"></script>
+    <script src="games.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
